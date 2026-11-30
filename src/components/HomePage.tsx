@@ -80,15 +80,20 @@ const ROUND_ICONS = [
   { Icon: Sparkles, rot: "group-hover:scale-110 group-active:scale-110" },
 ];
 
+// Always Indian time: the nights are in Kochi, and the server (which runs on UTC) and the visitor's phone must
+// print the same words, or the page shows the wrong time until it has loaded and React reports a mismatch.
+const IST = "Asia/Kolkata";
 function formatShortDate(d: Date) {
-  return `${d.toLocaleDateString("en-US", { month: "short" }).toUpperCase()} ${d.getDate()}`;
+  const month = d.toLocaleDateString("en-US", { month: "short", timeZone: IST }).toUpperCase();
+  return `${month} ${d.toLocaleDateString("en-US", { day: "numeric", timeZone: IST })}`;
 }
 function formatDayDate(d: Date) {
-  return `${d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()} / ${formatShortDate(d)}`;
+  return `${d.toLocaleDateString("en-US", { weekday: "short", timeZone: IST }).toUpperCase()} / ${formatShortDate(d)}`;
 }
 function formatTime(d: Date) {
   return d
-    .toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
+    .toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: IST })
+    .replace(/[  ]/g, " ") // some browsers put a special space before PM; match the server
     .toUpperCase();
 }
 
@@ -1070,7 +1075,7 @@ export default function HomePage({ events, rounds, venues, recap = null, feature
           </div>
 
           <div className="flex flex-col md:flex-row justify-between items-center pt-16 border-t border-[#8C8477]/20 font-mono text-xs text-[#8C8477] tracking-[0.2em]">
-            <div>© {new Date().getFullYear()} IT&apos;S OLAM COMPANY / CRAFTED IN KOCHI</div>
+            <div>© {new Date().toLocaleDateString("en-US", { year: "numeric", timeZone: IST })} IT&apos;S OLAM COMPANY / CRAFTED IN KOCHI</div>
             <div className="mt-4 md:mt-0 flex items-center gap-2">
               <div className="w-1 h-1 bg-[#B8451D] rounded-full" />
               REAL CINEMA LIVES HERE
