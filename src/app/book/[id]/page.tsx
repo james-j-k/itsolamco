@@ -8,6 +8,7 @@ import { safeHttpUrl } from "@/lib/eventLinks";
 import { FEATURED_NIGHT, formatNight, nightInfoFrom, nightIsLive, registerPath, shortVenue } from "@/lib/featuredNight";
 import { FLAGSHIP, flagshipInfo, isFlagship } from "@/lib/flagship";
 import RegisterWizard, { type EarlierNight } from "@/components/RegisterWizard";
+import MetaPixel from "@/components/MetaPixel";
 
 export const dynamic = "force-dynamic";
 
@@ -110,5 +111,10 @@ export default async function BookNightPage({ params }: Props) {
     }
   }
 
-  return <RegisterWizard night={night} theme={flagship ? "kadavu" : "olam"} teamsBooked={event._count.bookings} earlier={earlier} />;
+  return (
+    <>
+      {flagship && <MetaPixel pixelId={FLAGSHIP.metaPixelId} />}
+      <RegisterWizard night={night} theme={flagship ? "kadavu" : "olam"} teamsBooked={event._count.bookings} earlier={earlier} />
+    </>
+  );
 }

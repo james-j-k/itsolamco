@@ -13,6 +13,9 @@ export const FLAGSHIP = {
   shortName: "Kadavu",
   offer: "Happy hour",
   offerAt: "at Kadavu",
+  // Kadavu's Meta Pixel, for their ads. It runs on this night's registration page, and on the home page while
+  // this night is the banner there; nowhere else (see lib/metaPixel.ts, and keep the privacy page in step).
+  metaPixelId: "1497146065634120",
 } as const;
 
 export function isFlagship(eventId: string): boolean {

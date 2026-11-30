@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" lastUpdated="October 16, 2026">
+    <LegalPage title="Privacy Policy" lastUpdated="November 30, 2026">
       <p>
         It&apos;s Olam Company (&quot;we&quot;, &quot;us&quot;) runs Malayalam pop-culture and
         Mollywood trivia nights in pubs and restobars across Kochi. This page explains what
@@ -43,9 +43,21 @@ export default function PrivacyPage() {
       </ul>
       <p>
         We use <strong>Vercel Web Analytics</strong> to count visits and see which pages are used. It
-        doesn&apos;t use cookies and doesn&apos;t track you across other sites. We don&apos;t use advertising
-        trackers, and we don&apos;t set any cookies for visitors. (Our own staff login for managing events
-        uses one cookie to stay signed in — that never applies to regular visitors.)
+        doesn&apos;t use cookies and doesn&apos;t track you across other sites. (Our own staff login for managing
+        events uses one cookie to stay signed in — that never applies to regular visitors.)
+      </p>
+
+      <h2>Advertising Pixel</h2>
+      <p>
+        Our home page (while our Mollywood Quiz Night at Kadavu is featured there) and that night&apos;s
+        registration page use the <strong>Meta Pixel</strong>, so that ads for that night on Facebook and
+        Instagram can be measured and shown to people who may be interested. It tells Meta that one of these
+        pages was visited and, if a team registers for that night, that a registration happened. Meta also receives the usual technical details, such as your IP address, browser and the
+        page address, may set cookies, and may match the visit to your Facebook or Instagram account. The
+        results are available to the advertising account running those ads. We do <strong>not</strong> send
+        your name, email, phone number or team details to Meta. Our other pages don&apos;t use the pixel. You can control
+        this in your Meta ad preferences, or by blocking trackers or cookies in your browser; registration
+        still works.
       </p>
 
       <h2>How We Use It</h2>
@@ -79,6 +91,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Neon</strong> stores our booking database.
+        </li>
+        <li>
+          <strong>Meta</strong> receives the pixel information described above, from the home page and the Kadavu
+          night&apos;s registration page only.
         </li>
         <li>
           <strong>Razorpay</strong>, where a night has paid tickets, processes the payment. It handles your payment

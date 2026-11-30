@@ -12,6 +12,7 @@ import { phudu } from "@/lib/faloodaFont";
 import { FALOODA_LOGO, formatNight, registerPath, type NightInfo } from "@/lib/featuredNight";
 import { BUSINESS } from "@/lib/business";
 import { suggestEmail } from "@/lib/emailSuggest";
+import { trackRegistration } from "@/lib/metaPixel";
 
 // The registration page for a night (the Falooda Nation night, or any other). A real page (not a pop-up) so that typing, scrolling and
 // the on-screen keyboard behave exactly like any other page. Built so nothing a visitor types can be
@@ -319,6 +320,9 @@ export default function RegisterWizard({ night, theme, teamsBooked, earlier }: {
             : data.error ?? "Something went wrong on our side.",
         );
       }
+      // Tell Kadavu's ad pixel a team registered (nothing about the team goes with it). "ok" is the answer a bot gets.
+      const saved = (await res.json().catch(() => ({}))) as { id?: string };
+      if (isKadavu && saved.id !== "ok") trackRegistration();
       try {
         localStorage.removeItem(DRAFT_KEY);
       } catch {

@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { FEATURED_NIGHT, featuredNightUrl, nightIsLive } from "@/lib/featuredNight";
 import { loadFeaturedNight } from "@/lib/featuredNightServer";
 import HomePage from "@/components/HomePage";
+import MetaPixel from "@/components/MetaPixel";
 import { BUSINESS } from "@/lib/business";
 import { FLAGSHIP, flagshipInfo } from "@/lib/flagship";
 import type { EventDTO } from "@/types/event";
@@ -104,24 +105,28 @@ export default async function Page() {
   }));
 
   return (
-    <HomePage
-      events={eventDTOs}
-      rounds={roundDTOs}
-      venues={venueDTOs}
-      recap={recaps[0] ?? null}
-      flagship={
-        flagship && {
-          ...flagship,
-          others: eventDTOs.filter((e) => e.id !== FLAGSHIP.eventId).slice(0, 5),
+    <>
+      {/* Kadavu's ad pixel, only while their night is the one this page leads with */}
+      {flagship && <MetaPixel pixelId={FLAGSHIP.metaPixelId} />}
+      <HomePage
+        events={eventDTOs}
+        rounds={roundDTOs}
+        venues={venueDTOs}
+        recap={recaps[0] ?? null}
+        flagship={
+          flagship && {
+            ...flagship,
+            others: eventDTOs.filter((e) => e.id !== FLAGSHIP.eventId).slice(0, 5),
+          }
         }
-      }
-      featured={
-        featured && {
-          ...featured,
-          // The other nights coming up, for the "more nights" strip under the banner
-          others: eventDTOs.filter((e) => e.id !== FEATURED_NIGHT.id).slice(0, 5),
+        featured={
+          featured && {
+            ...featured,
+            // The other nights coming up, for the "more nights" strip under the banner
+            others: eventDTOs.filter((e) => e.id !== FEATURED_NIGHT.id).slice(0, 5),
+          }
         }
-      }
-    />
+      />
+    </>
   );
 }
