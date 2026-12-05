@@ -7,8 +7,37 @@ import { useEffect, useRef, useState } from "react";
 // others. Requests sent without cookies travel on a second connection of their own. So every request goes down the
 // route that last worked, and if no answer comes quickly the same request is also sent down the other one. Whichever
 // answers first is used, and that route is preferred from then on. The server ignores a repeated tap or buzz.
-type Route = 0 | 1; // 0 = the usual connection, 1 = the one without cookies
+//
+// The second route used to be "the same address, without cookies". That separates the connections in Chrome and Edge but
+// was never shown to in other browsers, which may keep sending both down the one stalled connection. So the second route
+// now goes to the site's other web address (itsolamco.vercel.app, which is itsolamco.in's twin): a different name, a
+// different certificate and a different server address, so no browser can put the two on one connection.
+type Route = 0 | 1; // 0 = the usual connection, 1 = the other web address (or, where there is none, the one without cookies)
+
+const TWIN_HOSTS: Record<string, string> = {
+  "itsolamco.in": "itsolamco.vercel.app",
+  "itsolamco.vercel.app": "itsolamco.in",
+  localhost: "127.0.0.1", // so the same thing can be tried on a laptop
+  "127.0.0.1": "localhost",
+};
+
+// "https://itsolamco.vercel.app" while this page is on itsolamco.in (and the other way round); null anywhere else.
+export function twinOrigin(): string | null {
+  if (typeof location === "undefined") return null;
+  const twin = TWIN_HOSTS[location.hostname];
+  return twin ? `${location.protocol}//${twin}${location.port ? `:${location.port}` : ""}` : null;
+}
+
 let preferred: Route = 0;
+let preferredSince = 0;
+const STICKY_MS = 30_000; // the twin address is only favoured for a while: the usual connection will have recovered by then
+function prefer(route: Route) {
+  if (route !== preferred) preferredSince = Date.now();
+  preferred = route;
+}
+function firstRoute(): Route {
+  return preferred === 1 && Date.now() - preferredSince > STICKY_MS ? 0 : preferred;
+}
 
 export type Answer<T = unknown> = { status: number; ok: boolean; data: T; sentTwice: boolean };
 
@@ -18,8 +47,9 @@ export function liveFetch<T = { error?: string; stale?: boolean }>(
   { backupAfter, timeout }: { backupAfter: number; timeout: number }
 ): Promise<Answer<T>> {
   return new Promise((resolve, reject) => {
-    const first: Route = preferred;
+    const first: Route = firstRoute();
     const second: Route = first === 0 ? 1 : 0;
+    const twin = twinOrigin();
     const controllers: AbortController[] = [];
     let waiting = 0;
     let sentTwice = false;
@@ -40,7 +70,7 @@ export function liveFetch<T = { error?: string; stale?: boolean }>(
       const controller = new AbortController();
       controllers.push(controller);
       waiting++;
-      fetch(url, { ...init, cache: "no-store", credentials: route === 1 ? "omit" : "same-origin", signal: controller.signal })
+      fetch(route === 1 && twin ? twin + url : url, { ...init, cache: "no-store", credentials: route === 1 ? "omit" : "same-origin", signal: controller.signal })
         .then(async (res) => {
           const text = await res.text(); // the whole answer, so one that stops half way counts as no answer
           let data = {} as T;
@@ -54,7 +84,7 @@ export function liveFetch<T = { error?: string; stale?: boolean }>(
           if (res.status >= 500) serverError = answer;
           // (a 401 on the second route only means it had no valid pass: wait for the first route instead)
           if (res.status >= 500 || (route === 1 && res.status === 401)) return tryOther();
-          preferred = route;
+          prefer(route);
           finish(() => resolve(answer));
         })
         .catch(() => {
@@ -77,7 +107,7 @@ export function liveFetch<T = { error?: string; stale?: boolean }>(
 
     const backupTimer = setTimeout(backup, backupAfter);
     const giveUp = setTimeout(() => {
-      preferred = second;
+      prefer(second);
       noAnswer();
     }, timeout);
     send(first);
@@ -118,7 +148,7 @@ export function useLivePoll<T extends { version: number; now: number }>(url: str
         const known = versionRef.current;
         const sep = url!.includes("?") ? "&" : "?";
         // A request that never answers must not freeze the screen: the other route is tried within a second.
-        const res = await liveFetch<{ error?: string; now?: number; state?: T }>(known === null ? url! : `${url}${sep}v=${known}`, { headers: headersRef.current }, { backupAfter: 900, timeout: 5000 });
+        const res = await liveFetch<{ error?: string; now?: number; state?: T }>(known === null ? url! : `${url}${sep}v=${known}`, { headers: headersRef.current }, { backupAfter: 700, timeout: 5000 });
         const data = res.data;
         if (stopped) return;
         if (!res.ok) {
@@ -203,7 +233,9 @@ export function useClockSync(): { offset: number; ready: boolean; rtt: number | 
       const t0 = Date.now();
       try {
         // both routes take turns, which also keeps the second connection open and ready
-        const res = await fetch("/api/live/time", { cache: "no-store", credentials: turn++ % 2 ? "omit" : "same-origin", signal: AbortSignal.timeout(2000) });
+        const viaTwin = turn++ % 2 === 1;
+        const origin = viaTwin ? (twinOrigin() ?? "") : "";
+        const res = await fetch(`${origin}/api/live/time`, { cache: "no-store", credentials: viaTwin ? "omit" : "same-origin", signal: AbortSignal.timeout(2000) });
         const data = (await res.json()) as { now?: number };
         const t1 = Date.now();
         if (typeof data.now !== "number") return;

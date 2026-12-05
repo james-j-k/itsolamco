@@ -15,6 +15,10 @@ const BLOB_FILES = "https://*.public.blob.vercel-storage.com";
 const META_SCRIPT = " https://connect.facebook.net";
 const META_EVENTS = " https://www.facebook.com";
 
+// The live quiz's second route to the server is the site's other web address (see src/components/live/liveClient.ts).
+// LIVE_TWINS_LOCAL is only set when trying that out on a laptop.
+const LIVE_TWINS = ` https://itsolamco.in https://itsolamco.vercel.app${process.env.LIVE_TWINS_LOCAL === "1" ? " http://localhost:* http://127.0.0.1:*" : ""}`;
+
 const buildCsp = (metaPixel: boolean) =>
   [
     "default-src 'self'",
@@ -24,7 +28,7 @@ const buildCsp = (metaPixel: boolean) =>
     `media-src 'self' ${BLOB_FILES}`,
     "font-src 'self' data:",
     // Recap photos and clips are uploaded from the admin's browser straight to Vercel Blob.
-    `connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com${metaPixel ? META_EVENTS : ""}`,
+    `connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com${LIVE_TWINS}${metaPixel ? META_EVENTS : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

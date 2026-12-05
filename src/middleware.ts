@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { verifyLivePass } from "@/lib/liveKey";
+import { isLiveRoute, liveCorsHeaders } from "@/lib/liveCors";
 import { LIVE_PASS_HEADER } from "@/lib/liveTypes";
 import { ORB_PITCH_EXPIRES_AT } from "@/lib/orbPitch";
 import { KADAVU_PITCH_EXPIRES_AT } from "@/lib/kadavuPitch";
@@ -27,7 +28,19 @@ function pitchPage(request: NextRequest, name: "orb" | "kadavu", expiresAt: stri
   return response;
 }
 
+// The live quiz's two web addresses: answer the browser's "may I?" question, and say yes on the real answers too.
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (!isLiveRoute(pathname)) return guard(request);
+  const cors = liveCorsHeaders(request.headers.get("origin"));
+  if (request.method === "OPTIONS") return new NextResponse(null, { status: 204, headers: cors });
+  // the phones' own routes are public (a team's secret is checked by the route itself); only the admin ones need the guard
+  const response = pathname.startsWith("/api/live/") ? NextResponse.next() : await guard(request);
+  for (const [k, v] of Object.entries(cors)) response.headers.set(k, v);
+  return response;
+}
+
+async function guard(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/orb" || pathname.startsWith("/orb/")) return pitchPage(request, "orb", ORB_PITCH_EXPIRES_AT);
@@ -63,5 +76,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*", "/quiz-audio/:path*", "/orb", "/orb/:path*", "/kadavu", "/kadavu/:path*"],
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/api/live/:path*", "/quiz-audio/:path*", "/orb", "/orb/:path*", "/kadavu", "/kadavu/:path*"],
 };
