@@ -19,7 +19,7 @@ const questionSchema = z
 
 const quizSchema = z.object({
   title: z.string().trim().min(1).max(160),
-  theme: z.enum(["olam", "falooda"]).optional(), // how the screen and the team phones look
+  theme: z.enum(["olam", "falooda", "kadavu"]).optional(), // how the screen and the team phones look
   tiebreak: z.object({ prompt: z.string().trim().min(1).max(400), answer: z.string().trim().regex(/^\d{1,6}$/) }).nullish(),
   startRound: z.number().int().min(1).max(10).optional(), // 5 shows the first round as "Round 5" (the rounds before it were played on paper)
   rounds: z

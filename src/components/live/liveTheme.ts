@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 // Falooda Nation night (teal, cream, yellow and berry, with the same fonts). A quiz picks its theme in the
 // quiz file ("theme": "falooda"); anything else keeps the Olam look, so no other night changes.
 
-export type LiveThemeId = "olam" | "falooda";
+export type LiveThemeId = "olam" | "falooda" | "kadavu";
 
 export type LiveColors = {
   bg: string; // the main dark stage
@@ -134,10 +134,56 @@ const FALOODA: LiveTheme = {
   },
 };
 
-export const LIVE_THEMES: Record<LiveThemeId, LiveTheme> = { olam: OLAM, falooda: FALOODA };
+// The Kadavu night's sunset-on-the-river look, the same colours and lettering as the poster and the
+// registration page: night #1B1434, river #2B2146, plum #7D2A5D, rose #C93D4F, orange #EB6F3A, gold #F2B544,
+// paper #F5E9DD.
+const KADAVU_C: LiveColors = {
+  bg: "#1B1434",
+  panel: "#2B2146",
+  cream: "#F5E9DD",
+  amber: "#F2B544",
+  red: "#C93D4F",
+  muted: "#CDBFD8",
+  green: "#6BCB8B",
+  pos: "#F2B544",
+  ink: "#221B41",
+  soft: "#5B4F73",
+  rule: "rgba(34,27,65,.18)",
+  good: "#2F7D4E",
+};
+const KADAVU_SKY = "linear-gradient(to bottom, #1B1434 0 28%, #231C43 28% 60%, #442060 60% 100%)";
+
+const KADAVU: LiveTheme = {
+  id: "kadavu",
+  C: KADAVU_C,
+  DISPLAY: "var(--font-kd-title), var(--font-anton), Impact, sans-serif",
+  BODY: "var(--font-kd-body), Arial, sans-serif",
+  ACCENT: "var(--font-kd-hand), var(--font-malayalam), sans-serif",
+  MALAYALAM: "var(--font-malayalam), sans-serif",
+  DW: 400,
+  D: (n) => Math.round(n * 0.74), // Archivo Black is much wider than Anton
+  confetti: ["#F2B544", "#EB6F3A", "#C93D4F", "#F5E9DD", "#7D2A5D"],
+  stripe: false,
+  logo: { onDark: null, onLight: null },
+  bgs: {
+    lobby: KADAVU_SKY,
+    intro: "#7D2A5D",
+    question: KADAVU_SKY,
+    reveal: KADAVU_C.cream,
+    celebrate: "#7D2A5D",
+    results: KADAVU_C.cream,
+    secret: KADAVU_SKY,
+    tie: KADAVU_SKY,
+    tieReveal: KADAVU_C.cream,
+    ending: "#7D2A5D",
+    winners: "#7D2A5D",
+  },
+};
+
+export const LIVE_THEMES: Record<LiveThemeId, LiveTheme> = { olam: OLAM, falooda: FALOODA, kadavu: KADAVU };
 
 export function liveThemeFor(id?: string | null): LiveTheme {
-  return id === "falooda" ? FALOODA : OLAM;
+  return id === "falooda" ? FALOODA : id === "kadavu" ? KADAVU : OLAM;
 }
 
 export const LiveThemeContext = createContext<LiveTheme>(OLAM);

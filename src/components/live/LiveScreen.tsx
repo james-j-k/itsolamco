@@ -310,7 +310,7 @@ function QuestionBody({ s }: { s: LiveState }) {
       <div style={{ ...box, top: 250, bottom: 320, justifyContent: "center", gap: 80 }}>
         {src && <Photo key={src} src={src} height={510} maxWidth={900} />}
         <div style={{ maxWidth: 760 }}>
-          {q.hint && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: themeId === "falooda" ? C.amber : C.red, marginBottom: 18 }}>{q.hint}</div>}
+          {q.hint && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: themeId !== "olam" ? C.amber : C.red, marginBottom: 18 }}>{q.hint}</div>}
           <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 80, lineHeight: 1.18, color: C.cream }}>{q.prompt}</div>
         </div>
       </div>
@@ -332,7 +332,7 @@ function QuestionBody({ s }: { s: LiveState }) {
   const long = q.prompt.length > 150;
   return (
     <div style={{ ...box, flexDirection: "column", justifyContent: "center", alignItems: "flex-start", gap: 18 }}>
-      {q.hint && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 28, letterSpacing: 4, color: themeId === "falooda" ? C.amber : C.red }}>{q.hint}</div>}
+      {q.hint && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 28, letterSpacing: 4, color: themeId !== "olam" ? C.amber : C.red }}>{q.hint}</div>}
       <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: long ? 56 : q.prompt.length > 90 ? 66 : 80, lineHeight: 1.22, color: C.cream, maxWidth: 1700 }}>{q.prompt}</div>
     </div>
   );

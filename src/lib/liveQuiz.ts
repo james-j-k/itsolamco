@@ -831,7 +831,7 @@ export async function getTeamState(code: string, teamId: string, token: string):
 
 export type QuizImport = {
   title: string;
-  theme?: "olam" | "falooda"; // how the screen and the team phones look; the Olam look when left out
+  theme?: "olam" | "falooda" | "kadavu"; // how the screen and the team phones look; the Olam look when left out
   tiebreak?: { prompt: string; answer: string } | null;
   startRound?: number; // the number shown for the first round (default 1): 5 when rounds 1 to 4 were played on paper
   rounds: {
@@ -879,11 +879,11 @@ export async function importQuiz(data: QuizImport): Promise<string> {
 }
 
 // How a night's screen and team phones should look. Never fails: any problem means the Olam look.
-export async function liveThemeOf(by: { id: string } | { code: string }): Promise<"olam" | "falooda"> {
+export async function liveThemeOf(by: { id: string } | { code: string }): Promise<"olam" | "falooda" | "kadavu"> {
   try {
     const where = "id" in by ? { id: by.id } : { code: by.code.trim().toUpperCase() };
     const s = await prisma.liveSession.findUnique({ where, select: { quiz: { select: { theme: true } } } });
-    return s?.quiz.theme === "falooda" ? "falooda" : "olam";
+    return s?.quiz.theme === "falooda" ? "falooda" : s?.quiz.theme === "kadavu" ? "kadavu" : "olam";
   } catch {
     return "olam";
   }
