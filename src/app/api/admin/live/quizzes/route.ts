@@ -27,6 +27,7 @@ const quizSchema = z.object({
       z.object({
         name: z.string().trim().min(1).max(80),
         blurb: z.string().trim().max(400).optional(),
+        trial: z.boolean().optional(), // a trial round: first in the quiz, shown as "Trial round" (and nothing is scored)
         rightPoints: z.number().int().min(0).max(1000), // 0 = a practice round: nothing is scored
         wrongPenalty: z.number().int().min(0).max(1000),
         placeDecay: z.boolean(),
@@ -35,6 +36,9 @@ const quizSchema = z.object({
     )
     .min(1)
     .max(12),
+}).refine((q) => q.rounds.every((r, i) => !r.trial || (i === 0 && r.rightPoints === 0 && r.wrongPenalty === 0)), {
+  message: "Only the first round can be a trial round, and it must have no points",
+  path: ["rounds"],
 });
 
 export async function POST(request: NextRequest) {

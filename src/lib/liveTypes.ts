@@ -30,6 +30,7 @@ export type LiveState = {
   roundCount: number;
   roundLabel: number; // the number the room is shown for this round: the same as roundNo, unless the quiz starts later (the earlier rounds were played on paper)
   roundCountLabel: number; // the number of the last round, for "Round 5 of 5"
+  trialRounds: number; // 1 when the quiz opens with a trial round (shown as "Trial round", number 0), else 0
   roundName: string;
   roundBlurb: string;
   rightPoints: number;
@@ -130,3 +131,8 @@ export const FALSE_START_SLACK_MS = 150; // a press this close to the opening ti
 export const TIE_MS = 40; // two buzzes closer together than this are too close to call: the quizmaster decides (was 100: a phone's clock is rarely off by more than ~15 ms, so 100 called far too many ties)
 export const EARLY_BUZZ_MS = 200; // a buzz may arrive this much before the opening time (the phone's clock is a little off) and still count
 export const MAX_BUZZ_AGE_MS = 8_000; // a buzz that was pressed longer ago than this is treated as pressed when it arrived
+
+// What the room is called for a round number: a trial round is number 0 and reads "Trial round".
+export const roundWord = (label: number) => (label === 0 ? "Trial round" : `Round ${label}`);
+// "ROUND 5 OF 5" for a normal round, "TRIAL ROUND" for the trial.
+export const roundOfWord = (label: number, last: number) => (label === 0 ? "TRIAL ROUND" : `ROUND ${label} OF ${last}`);

@@ -57,7 +57,9 @@ type FullQuiz = Prisma.LiveQuizGetPayload<{ include: typeof quizInclude }>;
 // A quiz can start at a later round number ("startRound" when it is imported): the rounds before it were played on paper,
 // and the room should see "Round 5", not "Round 1". The rounds' order numbers carry it. A normal quiz starts at 1, so nothing changes.
 // Only what is shown uses these numbers; which round is which, and what happens when, still counts from the first round of the quiz.
-const roundOffsetOf = (quiz: FullQuiz) => Math.max(0, (quiz.rounds[0]?.order ?? 1) - 1);
+const labelOf = (quiz: FullQuiz, idx: number) => quiz.rounds[idx]?.order ?? idx + 1;
+// A quiz can also open with a trial round (imported with "trial": true), which is stored as number 0 and shown as "Trial round".
+const trialRoundsOf = (quiz: FullQuiz) => quiz.rounds.filter((r) => r.order === 0).length;
 
 // A quiz never changes after it is imported (a new import is a new quiz), so each server instance reads it once
 // instead of on every poll.
@@ -556,7 +558,7 @@ export async function hostAction(sessionId: string, action: HostAction, expect?:
 
         case "setHide": {
           const n = Math.floor(action.hideFromRound);
-          if (!(n >= 1 && n <= quiz.rounds.length + roundOffsetOf(quiz) + 1)) return fail("Pick a round number.", 400);
+          if (!(n >= 1 && n <= labelOf(quiz, quiz.rounds.length - 1) + 1)) return fail("Pick a round number.", 400);
           await bump({ hideFromRound: n });
           return { ok: true };
         }
@@ -672,9 +674,8 @@ export async function getLiveState(sessionId: string, view: "host" | "screen"): 
   const host = view === "host";
   const standings = standingsOf(teams, totals);
   const roundNo = s.roundIdx + 1;
-  const offset = roundOffsetOf(quiz);
-  const roundLabel = roundNo + offset;
-  const resultsVisible = roundLabel < s.hideFromRound;
+  const roundLabel = labelOf(quiz, s.roundIdx);
+  const resultsVisible = roundLabel > 0 && roundLabel < s.hideFromRound; // a trial round's scores are never put up
 
   const phase = s.phase as LiveState["phase"];
   const revealed = phase === "reveal" || phase === "celebrate";
@@ -733,7 +734,8 @@ export async function getLiveState(sessionId: string, view: "host" | "screen"): 
     roundNo,
     roundCount: quiz.rounds.length,
     roundLabel,
-    roundCountLabel: quiz.rounds.length + offset,
+    roundCountLabel: labelOf(quiz, quiz.rounds.length - 1),
+    trialRounds: trialRoundsOf(quiz),
     roundName: round?.name ?? "",
     roundBlurb: round?.blurb ?? "",
     rightPoints: round?.rightPoints ?? 0,
@@ -809,7 +811,7 @@ export async function getTeamState(code: string, teamId: string, token: string):
     // Phones keep the final scores up while the projector shows the thank-you slide.
     phase: (s.phase === "ending" ? "winners" : s.phase) as LiveTeamState["phase"],
     roundNo: s.roundIdx + 1,
-    roundLabel: s.roundIdx + 1 + roundOffsetOf(quiz),
+    roundLabel: labelOf(quiz, s.roundIdx),
     roundName: round?.name ?? "",
     questionNo: s.pos + 1,
     questionCount: round?.questions.length ?? 0,
@@ -837,6 +839,7 @@ export type QuizImport = {
   rounds: {
     name: string;
     blurb?: string;
+    trial?: boolean; // a trial round, first in the quiz: shown as "Trial round" instead of a round number (give it no points)
     rightPoints: number;
     wrongPenalty: number;
     placeDecay: boolean;
@@ -853,7 +856,7 @@ export async function importQuiz(data: QuizImport): Promise<string> {
       tiebreakAnswer: data.tiebreak?.answer ?? null,
       rounds: {
         create: data.rounds.map((r, ri) => ({
-          order: (data.startRound ?? 1) + ri,
+          order: r.trial ? 0 : (data.startRound ?? 1) + ri - (data.rounds[0]?.trial ? 1 : 0),
           name: r.name,
           blurb: r.blurb ?? "",
           rightPoints: r.rightPoints,

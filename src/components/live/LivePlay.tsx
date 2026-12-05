@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FALSE_START_MS, FALSE_START_SLACK_MS, type LiveTeamState } from "@/lib/liveTypes";
+import { FALSE_START_MS, FALSE_START_SLACK_MS, roundWord, type LiveTeamState } from "@/lib/liveTypes";
 import { connectionOf, liveFetch, pressTime,useClockSync, useLivePoll, useNow, useOrderFinal, useReached, useWakeLock } from "./liveClient";
 import { ConnectionBadge } from "./LiveConnection";
 import { setMuted, sfx, unlockSounds } from "./liveSounds";
@@ -270,7 +270,7 @@ function Joined({ code, saved, onLost }: { code: string; saved: Saved; onLost: (
     sub = "Waiting for the quiz to start...";
     buttonColor = C.panel;
   } else if (s.phase === "roundIntro") {
-    label = `ROUND ${s.roundLabel}`;
+    label = roundWord(s.roundLabel).toUpperCase();
     sub = s.roundName;
     buttonColor = C.panel;
   } else if (s.phase === "question") {
@@ -344,7 +344,7 @@ function Joined({ code, saved, onLost }: { code: string; saved: Saved; onLost: (
       <div style={{ display: "flex", justifyContent: "space-between", color: C.muted, fontSize: 14 }}>
         <b style={{ color: C.cream }}>{s.team.name}</b>
         <span>
-          {s.phase === "question" ? `Round ${s.roundLabel} · Q${s.questionNo}/${s.questionCount}` : s.phase === "lobby" ? "" : `Round ${s.roundLabel}`}
+          {s.phase === "question" ? `${roundWord(s.roundLabel)} · Q${s.questionNo}/${s.questionCount}` : s.phase === "lobby" ? "" : roundWord(s.roundLabel)}
         </span>
       </div>
       <div style={{ marginTop: 6, color: C.muted, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
