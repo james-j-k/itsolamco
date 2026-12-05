@@ -127,6 +127,7 @@ export function useLivePoll<T extends { version: number; now: number }>(url: str
   const [failures, setFailures] = useState(0); // answers in a row that didn't come (or came back as a server error)
   const [nonce, setNonce] = useState(0);
   const versionRef = useRef<number | null>(null);
+  const missedRef = useRef(0); // answers missed in a row
   const headersRef = useRef<Record<string, string> | undefined>(headers);
   const intervalRef = useRef(intervalMs); // read on every round (a number, or a function that says the pace right now), so the pace can change without starting over
 
@@ -148,13 +149,16 @@ export function useLivePoll<T extends { version: number; now: number }>(url: str
         const known = versionRef.current;
         const sep = url!.includes("?") ? "&" : "?";
         // A request that never answers must not freeze the screen: the other route is tried within a second.
-        const res = await liveFetch<{ error?: string; now?: number; state?: T }>(known === null ? url! : `${url}${sep}v=${known}`, { headers: headersRef.current }, { backupAfter: 700, timeout: 5000 });
+        const res = await liveFetch<{ error?: string; now?: number; state?: T }>(known === null ? url! : `${url}${sep}v=${known}`, { headers: headersRef.current }, { backupAfter: 500, timeout: 5000 });
         const data = res.data;
         if (stopped) return;
         if (!res.ok) {
-          setError({ status: res.status, message: data.error ?? "Connection problem" });
-          setFailures((f) => (res.status >= 500 ? f + 1 : 0)); // a "no" from the server means we reached it
+          // a "no" from the server means we reached it; a 5xx counts as a missed answer
+          missedRef.current = res.status >= 500 ? missedRef.current + 1 : 0;
+          setFailures(missedRef.current);
+          if (res.status < 500 || missedRef.current >= 2) setError({ status: res.status, message: data.error ?? "Connection problem" });
         } else {
+          missedRef.current = 0;
           setError(null);
           setFailures(0);
           const serverNow: number | undefined = data.state?.now ?? data.now;
@@ -170,8 +174,11 @@ export function useLivePoll<T extends { version: number; now: number }>(url: str
         }
       } catch {
         if (!stopped) {
-          setError({ status: 0, message: "Connection lost. Trying again..." });
-          setFailures((f) => f + 1);
+          // One missed answer (both routes silent for several seconds) only turns the small dot amber. The red banner waits for
+          // a second one in a row, so a short dip in the network does not flash an alarm at the room.
+          missedRef.current += 1;
+          setFailures(missedRef.current);
+          if (missedRef.current >= 2) setError({ status: 0, message: "Connection lost. Trying again..." });
         }
       }
       inFlight = false;
