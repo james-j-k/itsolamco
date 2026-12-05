@@ -82,7 +82,7 @@ function Header({ s, labelColor }: { s: LiveState; labelColor?: string }) {
     <>
       <Brand />
       <div style={{ position: "absolute", right: 104, top: 64, fontFamily: BODY, fontWeight: 700, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", color: labelColor ?? C.amber }}>
-        Round {s.roundNo} · {s.roundName}
+        Round {s.roundLabel} · {s.roundName}
       </div>
     </>
   );
@@ -569,9 +569,9 @@ export default function LiveScreen({ sessionId, theme = "olam", pass }: { sessio
             <Stage bg={T.bgs.intro}>
               <Header s={st} labelColor={C.ink} />
               <div style={{ position: "absolute", left: 104, top: 168, fontFamily: BODY, fontWeight: 700, fontSize: 30, letterSpacing: 6, color: C.ink }}>
-                ROUND {st.roundNo} OF {st.roundCount} · {st.questionCount} QUESTIONS
+                ROUND {st.roundLabel} OF {st.roundCountLabel} · {st.questionCount} QUESTIONS
               </div>
-              <div style={{ position: "absolute", left: 96, top: 210, fontFamily: DISPLAY, fontWeight: DW, fontSize: D(300), lineHeight: 1, color: C.cream, animation: "olamrise .5s ease-out", whiteSpace: "nowrap" }}>ROUND {st.roundNo}</div>
+              <div style={{ position: "absolute", left: 96, top: 210, fontFamily: DISPLAY, fontWeight: DW, fontSize: D(300), lineHeight: 1, color: C.cream, animation: "olamrise .5s ease-out", whiteSpace: "nowrap" }}>ROUND {st.roundLabel}</div>
               <div style={{ position: "absolute", left: 104, top: 500, fontFamily: T.ACCENT, fontSize: 110, lineHeight: 1.1, color: C.ink, whiteSpace: "nowrap" }}>{st.roundName}</div>
               <div style={{ position: "absolute", left: 104, top: 660, width: 1250, fontFamily: BODY, fontWeight: 600, fontSize: 36, lineHeight: 1.4, color: C.ink }}>{st.roundBlurb}</div>
               <div style={{ position: "absolute", left: 104, top: 900 }}>
@@ -589,7 +589,7 @@ export default function LiveScreen({ sessionId, theme = "olam", pass }: { sessio
           <Stage bg={T.bgs.intro}>
             <Header s={st} />
             <div style={{ position: "absolute", left: 104, top: 230, fontFamily: BODY, fontWeight: 700, fontSize: 32, letterSpacing: 6, color: C.amber }}>
-              ROUND {st.roundNo} OF {st.roundCount} · {st.questionCount} QUESTIONS
+              ROUND {st.roundLabel} OF {st.roundCountLabel} · {st.questionCount} QUESTIONS
             </div>
             <div style={{ position: "absolute", left: 104, top: 290, fontFamily: DISPLAY, fontWeight: DW, fontSize: D(190), lineHeight: 1, color: C.cream, animation: "olamrise .5s ease-out" }}>{st.roundName}</div>
             <div style={{ position: "absolute", left: 104, top: 560, width: 1500, fontFamily: BODY, fontSize: 44, lineHeight: 1.4, color: C.muted }}>{st.roundBlurb}</div>
@@ -629,7 +629,7 @@ export default function LiveScreen({ sessionId, theme = "olam", pass }: { sessio
           return (
             <Stage bg={T.bgs.reveal} color={C.ink}>
               <Brand onLight />
-              <div style={{ position: "absolute", right: 104, top: 64, fontFamily: BODY, fontWeight: 700, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", color: C.red }}>Round {st.roundNo} · {st.roundName}</div>
+              <div style={{ position: "absolute", right: 104, top: 64, fontFamily: BODY, fontWeight: 700, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", color: C.red }}>Round {st.roundLabel} · {st.roundName}</div>
               <div style={{ position: "absolute", left: 0, right: 0, top: 160, textAlign: "center", fontFamily: BODY, fontWeight: 700, fontSize: 36, letterSpacing: 6, color: C.red }}>NOBODY GOT IT · THE ANSWER</div>
               <div style={{ position: "absolute", left: 80, right: 80, top: 240 }}>
                 <ThenAndNow key={st.question.id} media={st.question.audioUrl} height={560} />
@@ -642,7 +642,7 @@ export default function LiveScreen({ sessionId, theme = "olam", pass }: { sessio
         return (
           <Stage bg={T.bgs.reveal} color={C.ink}>
             <Brand onLight />
-            <div style={{ position: "absolute", right: 104, top: 64, fontFamily: BODY, fontWeight: 700, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", color: C.red }}>Round {st.roundNo} · {st.roundName}</div>
+            <div style={{ position: "absolute", right: 104, top: 64, fontFamily: BODY, fontWeight: 700, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", color: C.red }}>Round {st.roundLabel} · {st.roundName}</div>
             <div style={{ position: "absolute", left: 104, top: 230, fontFamily: BODY, fontWeight: 700, fontSize: 36, letterSpacing: 6, color: C.red }}>NOBODY GOT IT · THE ANSWER</div>
             <div style={{ position: "absolute", left: 104, right: 104, top: 320, fontFamily: DISPLAY, fontWeight: DW, fontSize: D(170), lineHeight: 1.05, color: C.red, animation: "olamrise .5s ease-out" }}>{st.answer?.text}</div>
             {st.answer?.note && <div style={{ position: "absolute", left: 104, top: 700, width: 1600, fontFamily: BODY, fontSize: 42, lineHeight: 1.4, color: C.soft }}>{st.answer.note}</div>}
@@ -686,7 +686,7 @@ export default function LiveScreen({ sessionId, theme = "olam", pass }: { sessio
           return (
             <Stage bg={T.bgs.secret}>
               <Header s={st} />
-              <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", fontFamily: BODY, fontWeight: 700, fontSize: 32, letterSpacing: 8, color: C.amber }}>ROUND {st.roundNo} COMPLETE</div>
+              <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", fontFamily: BODY, fontWeight: 700, fontSize: 32, letterSpacing: 8, color: C.amber }}>ROUND {st.roundLabel} COMPLETE</div>
               <div style={{ position: "absolute", left: 0, right: 0, top: 380, textAlign: "center", fontFamily: DISPLAY, fontWeight: DW, fontSize: D(200), lineHeight: 1, color: C.cream }}>SCORES ARE SECRET</div>
               <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", fontFamily: BODY, fontSize: 44, color: C.muted }}>
                 {st.roundNo < st.roundCount ? "The leaderboard comes back at the very end." : "The winners are revealed next."}
@@ -700,7 +700,7 @@ export default function LiveScreen({ sessionId, theme = "olam", pass }: { sessio
         const cols = two ? [rows.slice(0, half), rows.slice(half)] : [rows];
         return (
           <Stage bg={T.bgs.results} color={C.ink}>
-            <div style={{ position: "absolute", left: 104, top: 52, fontFamily: BODY, fontWeight: 700, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", color: C.red }}>After round {st.roundNo} · {st.roundName}</div>
+            <div style={{ position: "absolute", left: 104, top: 52, fontFamily: BODY, fontWeight: 700, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", color: C.red }}>After round {st.roundLabel} · {st.roundName}</div>
             <div style={{ position: "absolute", left: 104, top: 100, fontFamily: DISPLAY, fontWeight: DW, fontSize: D(130), lineHeight: 1, color: C.ink }}>LEADERBOARD</div>
             <div style={{ position: "absolute", left: 104, right: 104, top: 290, display: "flex", gap: 56 }}>
               {cols.map((col, ci) => (

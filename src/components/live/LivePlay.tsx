@@ -270,7 +270,7 @@ function Joined({ code, saved, onLost }: { code: string; saved: Saved; onLost: (
     sub = "Waiting for the quiz to start...";
     buttonColor = C.panel;
   } else if (s.phase === "roundIntro") {
-    label = `ROUND ${s.roundNo}`;
+    label = `ROUND ${s.roundLabel}`;
     sub = s.roundName;
     buttonColor = C.panel;
   } else if (s.phase === "question") {
@@ -344,7 +344,7 @@ function Joined({ code, saved, onLost }: { code: string; saved: Saved; onLost: (
       <div style={{ display: "flex", justifyContent: "space-between", color: C.muted, fontSize: 14 }}>
         <b style={{ color: C.cream }}>{s.team.name}</b>
         <span>
-          {s.phase === "question" ? `Round ${s.roundNo} · Q${s.questionNo}/${s.questionCount}` : s.phase === "lobby" ? "" : `Round ${s.roundNo}`}
+          {s.phase === "question" ? `Round ${s.roundLabel} · Q${s.questionNo}/${s.questionCount}` : s.phase === "lobby" ? "" : `Round ${s.roundLabel}`}
         </span>
       </div>
       <div style={{ marginTop: 6, color: C.muted, display: "flex", justifyContent: "space-between", alignItems: "center" }}>

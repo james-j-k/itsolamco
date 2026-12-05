@@ -54,6 +54,11 @@ const quizInclude = {
 };
 type FullQuiz = Prisma.LiveQuizGetPayload<{ include: typeof quizInclude }>;
 
+// A quiz can start at a later round number ("startRound" when it is imported): the rounds before it were played on paper,
+// and the room should see "Round 5", not "Round 1". The rounds' order numbers carry it. A normal quiz starts at 1, so nothing changes.
+// Only what is shown uses these numbers; which round is which, and what happens when, still counts from the first round of the quiz.
+const roundOffsetOf = (quiz: FullQuiz) => Math.max(0, (quiz.rounds[0]?.order ?? 1) - 1);
+
 // A quiz never changes after it is imported (a new import is a new quiz), so each server instance reads it once
 // instead of on every poll.
 const quizCache = new Map<string, FullQuiz>();
@@ -551,7 +556,7 @@ export async function hostAction(sessionId: string, action: HostAction, expect?:
 
         case "setHide": {
           const n = Math.floor(action.hideFromRound);
-          if (!(n >= 1 && n <= quiz.rounds.length + 1)) return fail("Pick a round number.", 400);
+          if (!(n >= 1 && n <= quiz.rounds.length + roundOffsetOf(quiz) + 1)) return fail("Pick a round number.", 400);
           await bump({ hideFromRound: n });
           return { ok: true };
         }
@@ -667,7 +672,9 @@ export async function getLiveState(sessionId: string, view: "host" | "screen"): 
   const host = view === "host";
   const standings = standingsOf(teams, totals);
   const roundNo = s.roundIdx + 1;
-  const resultsVisible = roundNo < s.hideFromRound;
+  const offset = roundOffsetOf(quiz);
+  const roundLabel = roundNo + offset;
+  const resultsVisible = roundLabel < s.hideFromRound;
 
   const phase = s.phase as LiveState["phase"];
   const revealed = phase === "reveal" || phase === "celebrate";
@@ -725,6 +732,8 @@ export async function getLiveState(sessionId: string, view: "host" | "screen"): 
     quizTitle: quiz.title,
     roundNo,
     roundCount: quiz.rounds.length,
+    roundLabel,
+    roundCountLabel: quiz.rounds.length + offset,
     roundName: round?.name ?? "",
     roundBlurb: round?.blurb ?? "",
     rightPoints: round?.rightPoints ?? 0,
@@ -800,6 +809,7 @@ export async function getTeamState(code: string, teamId: string, token: string):
     // Phones keep the final scores up while the projector shows the thank-you slide.
     phase: (s.phase === "ending" ? "winners" : s.phase) as LiveTeamState["phase"],
     roundNo: s.roundIdx + 1,
+    roundLabel: s.roundIdx + 1 + roundOffsetOf(quiz),
     roundName: round?.name ?? "",
     questionNo: s.pos + 1,
     questionCount: round?.questions.length ?? 0,
@@ -823,6 +833,7 @@ export type QuizImport = {
   title: string;
   theme?: "olam" | "falooda"; // how the screen and the team phones look; the Olam look when left out
   tiebreak?: { prompt: string; answer: string } | null;
+  startRound?: number; // the number shown for the first round (default 1): 5 when rounds 1 to 4 were played on paper
   rounds: {
     name: string;
     blurb?: string;
@@ -842,7 +853,7 @@ export async function importQuiz(data: QuizImport): Promise<string> {
       tiebreakAnswer: data.tiebreak?.answer ?? null,
       rounds: {
         create: data.rounds.map((r, ri) => ({
-          order: ri + 1,
+          order: (data.startRound ?? 1) + ri,
           name: r.name,
           blurb: r.blurb ?? "",
           rightPoints: r.rightPoints,

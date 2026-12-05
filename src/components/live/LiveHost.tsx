@@ -333,7 +333,7 @@ function HostPad({ sessionId, pass }: { sessionId: string; pass: string }) {
 
       {s.phase !== "lobby" && s.phase !== "winners" && s.phase !== "ending" && (
         <div style={{ color: C.muted, fontSize: 13, marginBottom: 10 }}>
-          Round {s.roundNo}/{s.roundCount} · {s.roundName}
+          Round {s.roundLabel}/{s.roundCountLabel} · {s.roundName}
           {s.phase === "question" || s.phase === "reveal" || s.phase === "celebrate" ? ` · Q${s.questionNo}/${s.questionCount}` : ""} · {s.rightPoints === 0 ? "practice, no points" : `+${s.rightPoints}`}
           {penalty ? ` / −${s.wrongPenalty}` : ""}
         </div>
@@ -530,7 +530,7 @@ function HostPad({ sessionId, pass }: { sessionId: string; pass: string }) {
 
       {s.phase === "roundResults" && (
         <section>
-          <div style={{ fontFamily: DISPLAY, fontSize: 32, marginBottom: 6 }}>ROUND {s.roundNo} DONE</div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 32, marginBottom: 6 }}>ROUND {s.roundLabel} DONE</div>
           <p style={{ color: C.muted, marginBottom: 12 }}>{s.scoresHidden ? "The room sees a SECRET screen. The scores below are for you only." : "The leaderboard is on the projector."}</p>
           {s.roundNo === s.roundCount ? (
             // The last round: this is the moment to check the final scores, before the winners are shown.
@@ -660,9 +660,9 @@ function HostPad({ sessionId, pass }: { sessionId: string; pass: string }) {
             onChange={(e) => act({ type: "setHide", hideFromRound: Number(e.target.value) })}
             style={{ background: C.panel, color: C.cream, border: 0, borderRadius: 10, padding: "10px 12px", fontSize: 16, width: "100%" }}
           >
-            {Array.from({ length: s.roundCount + 1 }, (_, i) => i + 1).map((n) => (
+            {Array.from({ length: s.roundCount + 1 }, (_, i) => s.roundCountLabel - s.roundCount + 1 + i).map((n) => (
               <option key={n} value={n}>
-                {n <= s.roundCount ? `Round ${n}` : "Never hide"}
+                {n <= s.roundCountLabel ? `Round ${n}` : "Never hide"}
               </option>
             ))}
           </select>

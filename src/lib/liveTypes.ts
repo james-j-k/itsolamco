@@ -28,6 +28,8 @@ export type LiveState = {
   quizTitle: string;
   roundNo: number; // 1-based
   roundCount: number;
+  roundLabel: number; // the number the room is shown for this round: the same as roundNo, unless the quiz starts later (the earlier rounds were played on paper)
+  roundCountLabel: number; // the number of the last round, for "Round 5 of 5"
   roundName: string;
   roundBlurb: string;
   rightPoints: number;
@@ -69,6 +71,7 @@ export type LiveTeamState = {
   status: "active" | "finished";
   phase: LivePhase;
   roundNo: number;
+  roundLabel: number; // as LiveState.roundLabel
   roundName: string;
   questionNo: number;
   questionCount: number;
