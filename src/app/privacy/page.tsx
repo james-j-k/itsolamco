@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" lastUpdated="November 30, 2026">
+    <LegalPage title="Privacy Policy" lastUpdated="December 16, 2026">
       <p>
         It&apos;s Olam Company (&quot;we&quot;, &quot;us&quot;) runs Malayalam pop-culture and
         Mollywood trivia nights in pubs and restobars across Kochi. This page explains what
@@ -44,7 +44,18 @@ export default function PrivacyPage() {
       <p>
         We use <strong>Vercel Web Analytics</strong> to count visits and see which pages are used. It
         doesn&apos;t use cookies and doesn&apos;t track you across other sites. (Our own staff login for managing
-        events uses one cookie to stay signed in — that never applies to regular visitors.)
+        events uses one cookie to stay signed in — that never applies to regular visitors. The Chaakara game uses one
+        small cookie, described below.)
+      </p>
+
+      <h2>The Chaakara Game</h2>
+      <p>
+        Chaakara, our daily Malayalam cinema game, needs no account, name or email. Your scores, streak and today&apos;s
+        progress are saved on your own phone or browser and never leave it. While you play, the game sets one small
+        cookie that records which of today&apos;s prompts you have finished, so the extra answers are shown only after
+        you have played each prompt; it expires after two days. When you give a right answer, we add one to a count
+        for that answer. The count is anonymous and isn&apos;t linked to you, and it is how we tell which answers are
+        rare. If you tap Share, the picture is made on your phone and sent only to the app you choose.
       </p>
 
       <h2>Advertising Pixel</h2>

@@ -303,3 +303,52 @@ model LiveGuess {
 
   @@unique([sessionId, teamId])
 }
+
+// ---- Chaakara: the daily Malayalam cinema game --------------------------------------------------------------------
+// One game per day (the day is the date in India). The answers live here, never in the public repository, and the
+// game only ever sends a player the prompts.
+model ChaakaraDay {
+  id      String           @id @default(cuid())
+  date    String           @unique // "2026-12-20", the day it is played, in India
+  no      Int              @unique // the number shown to players: Chaakara #12
+  prompts ChaakaraPrompt[]
+}
+
+model ChaakaraPrompt {
+  id       String           @id @default(cuid())
+  dayId    String
+  day      ChaakaraDay      @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  position Int // 0 to 4, the order they are played in
+  text     String
+  kind     String // "film" or "character"
+  hints    Json? // film label -> a line saying why a look-alike title does not count
+  answers  ChaakaraAnswer[]
+
+  @@unique([dayId, position])
+}
+
+model ChaakaraAnswer {
+  id       String         @id @default(cuid())
+  promptId String
+  prompt   ChaakaraPrompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  label    String
+  keys     String[] // every spelling that counts
+  level    String // Mathi, Kollaam, Pwoli, Kidilan or Kodiyil Oruvan
+  points   Int
+  note     String?
+  picks    Int            @default(0) // how many times players have given this answer: real rarity, later
+
+  @@index([promptId])
+}
+
+// Every film and character we know, so a real name that is not an answer gets "not this one" and a typo gets a
+// "Did you mean?". Kept apart from the answers so that a suggestion can never give an answer away.
+model ChaakaraKnown {
+  id    String   @id @default(cuid())
+  kind  String // "film" or "character"
+  label String
+  keys  String[]
+
+  @@unique([kind, label])
+}
+
