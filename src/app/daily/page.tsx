@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import BrandFooter from "@/components/GameBrand";
 
 export const metadata: Metadata = {
   title: "Daily games · It's Olam Company",
@@ -15,8 +16,21 @@ const GAMES = [
     malayalam: "ചാകര",
     line: "Five prompts a day. Name a Malayalam film or character. The rarer your answer, the deeper your net dives.",
     meta: "5 prompts · about 2 minutes · new every day",
+    look: "chaakara",
+  },
+  {
+    href: "/daily/emoji",
+    name: "Emoji Pictionary",
+    malayalam: "",
+    line: "Five rows of emoji, each one a Malayalam film. Name them in three tries.",
+    meta: "5 puzzles · about 3 minutes · new every day",
+    look: "emoji",
+    emoji: "🎬🥭🌧️",
   },
 ];
+
+// Games that are not ready yet. They are shown so people know more is coming.
+const SOON = ["More or Less", "More daily games"];
 
 export default function DailyPage() {
   return (
@@ -41,23 +55,37 @@ export default function DailyPage() {
             <li key={g.href}>
               <Link
                 href={g.href}
-                className="group block rounded-2xl border-2 border-[#1C1712] bg-[#071521] p-6 md:p-8 text-[#F3E6C4] shadow-[6px_6px_0_#1C1712] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8451D]"
+                className={`group block rounded-2xl border-2 border-[#1C1712] p-6 md:p-8 shadow-[6px_6px_0_#1C1712] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8451D] ${
+                  g.look === "emoji" ? "bg-[#FFD34E] text-[#1C1712]" : "bg-[#071521] text-[#F3E6C4]"
+                }`}
               >
-                <p className="font-mono text-xs tracking-[0.25em] uppercase text-[#7CF5E0]">Today</p>
+                <p className={`font-mono text-xs tracking-[0.25em] uppercase ${g.look === "emoji" ? "text-[#8A2F0E]" : "text-[#7CF5E0]"}`}>Daily</p>
                 <h2 className="mt-3 font-display text-4xl md:text-5xl uppercase">
-                  {g.name} <span className="normal-case text-[#7CF5E0]" lang="ml">{g.malayalam}</span>
+                  {g.name}{" "}
+                  {g.malayalam && <span className="normal-case text-[#7CF5E0]" lang="ml">{g.malayalam}</span>}
                 </h2>
-                <p className="mt-3 max-w-lg text-base md:text-lg leading-relaxed text-[#D9E3DC]">{g.line}</p>
-                <p className="mt-4 font-mono text-xs tracking-[0.15em] uppercase text-[#9DB3BA]">{g.meta}</p>
-                <span className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[#FFB23E] px-6 font-mono text-sm tracking-[0.2em] uppercase text-[#071521] group-hover:bg-[#FFC265]">
+                {g.emoji && <p className="mt-2 text-4xl tracking-widest" aria-hidden="true">{g.emoji}</p>}
+                <p className={`mt-3 max-w-lg text-base md:text-lg leading-relaxed ${g.look === "emoji" ? "text-[#1C1712]" : "text-[#D9E3DC]"}`}>{g.line}</p>
+                <p className={`mt-4 font-mono text-xs tracking-[0.15em] uppercase ${g.look === "emoji" ? "text-[#4A3F2E]" : "text-[#9DB3BA]"}`}>{g.meta}</p>
+                <span
+                  className={`mt-6 inline-flex min-h-11 items-center rounded-lg px-6 font-mono text-sm tracking-[0.2em] uppercase ${
+                    g.look === "emoji" ? "bg-[#B8451D] text-[#FFF4CC] group-hover:bg-[#9E3A16]" : "bg-[#FFB23E] text-[#071521] group-hover:bg-[#FFC265]"
+                  }`}
+                >
                   Play {g.name} →
                 </span>
               </Link>
             </li>
           ))}
+          {SOON.map((name) => (
+            <li key={name} className="rounded-2xl border-2 border-dashed border-[#1C1712]/50 p-6 md:p-8" aria-label={`${name}, coming soon`}>
+              <p className="font-mono text-xs tracking-[0.25em] uppercase text-[#6A6357]">Coming soon</p>
+              <h2 className="mt-3 font-display text-3xl md:text-4xl uppercase text-[#1C1712]/60">{name}</h2>
+            </li>
+          ))}
         </ul>
 
-        <p className="mt-10 font-mono text-xs tracking-[0.15em] uppercase text-[#6A6357]">More daily games are on the way.</p>
+        <BrandFooter logo={false} />
       </main>
     </div>
   );

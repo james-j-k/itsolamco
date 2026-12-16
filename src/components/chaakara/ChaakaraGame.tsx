@@ -1,5 +1,6 @@
 "use client";
 
+import BrandFooter from "@/components/GameBrand";
 import { Fragment, useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { CATCH, DropNet, Fish, LEGEND, type Level } from "./catch";
 import { ambience, buzz, setMuted, sfx, unlockAudio } from "./sound";
@@ -744,6 +745,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
           <p className="ck-small"><i className="ck-tapdot" aria-hidden="true" />Tap the water to light up the kavaru</p>
           <p className="ck-small dim">Answers come from Wikipedia film data</p>
           <p className="ck-small dim">No list can hold every right answer, so a real one may not be counted.</p>
+          <BrandFooter dark />
           <DayPicker days={today?.days} day={day} />
         </section>
       )}
@@ -938,6 +940,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
           </div>
           <p className="ck-small dim">Answers come from Wikipedia film data</p>
           <p className="ck-small dim">No list can hold every right answer, so a real one may not be counted.</p>
+          <BrandFooter dark />
         </section>
       )}
     </main>
