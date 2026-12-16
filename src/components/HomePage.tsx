@@ -39,6 +39,7 @@ const NAV_LINKS = [
   { href: "#events", label: "Upcoming" },
   { href: "#venues", label: "Venues" },
   { href: "#partner", label: "Partner" },
+  { href: "/daily", label: "Daily Games" },
 ];
 
 function XLogoIcon({ className }: { className?: string }) {

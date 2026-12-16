@@ -5,7 +5,6 @@ import ChaakaraGame from "@/components/chaakara/ChaakaraGame";
 export const metadata: Metadata = {
   title: "Chaakara · daily Malayalam cinema game",
   description: "Five prompts a day. Name a film, and the rarer your answer, the better your catch.",
-  robots: { index: false, follow: false }, // prototype
 };
 
 // resizes-content: the on-screen keyboard shrinks the page, so the answer box stays above it

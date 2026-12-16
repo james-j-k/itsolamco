@@ -9,7 +9,7 @@ import { BOTTOM_M, M_PER_POINT, NET_HANG, PX, World, WORLD_CSS, worldY } from ".
 // answer sinks it deeper (1 point = 1 metre), so after five prompts your depth is your score. Rarer answers sink it
 // further and bring up better fish. Each point sinks the net 10 m. A miss brings up an old chappal.
 
-type PromptInfo = { id: string; prompt: string; kind: "film" | "character" };
+type PromptInfo = { id: string; prompt: string; kind: "film" | "character"; example?: string };
 type Today = { no: number; date: string; days?: number; prompts: PromptInfo[] };
 type Result = { promptId: string; label: string | null; level: Level; points: number; timedOut?: boolean };
 type Reveal = { prompts: { id: string; count: number; best: { label: string; level: string }[]; common: string[] }[] };
@@ -601,7 +601,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
         g.textAlign = "right"; g.fillStyle = "#9DB3BA"; g.fillText(`+${r.points}`, 780, y);
         g.textAlign = "center";
       });
-      g.fillStyle = "#7CF5E0"; g.font = `600 34px ${fam}`; g.fillText("itsolamco.in/daily", W / 2, 1290);
+      g.fillStyle = "#7CF5E0"; g.font = `600 34px ${fam}`; g.fillText("itsolamco.in/daily/chaakara", W / 2, 1290);
       const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
       return blob ? new File([blob], `chaakara-${today.no}.png`, { type: "image/png" }) : null;
     } catch { return null; }
@@ -610,7 +610,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
   async function share() {
     if (!today) return;
     const line = results.map((r) => CATCH[r.level].emoji).join(" ");
-    const msg = `Chaakara #${today.no} · ${total} points · sank to ${(total * M_PER_POINT).toLocaleString("en-IN")} m\n${line}\n${titleFor(total).en}\nitsolamco.in/daily`;
+    const msg = `Chaakara #${today.no} · ${total} points · sank to ${(total * M_PER_POINT).toLocaleString("en-IN")} m\n${line}\n${titleFor(total).en}\nitsolamco.in/daily/chaakara`;
     try {
       const pic = await shareImage();
       if (pic && navigator.canShare?.({ files: [pic] })) await navigator.share({ files: [pic], text: msg });
@@ -742,7 +742,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
             <span className="ck-cta-arrow" aria-hidden="true">▾</span>
           </button>
           <p className="ck-small"><i className="ck-tapdot" aria-hidden="true" />Tap the water to light up the kavaru</p>
-          <p className="ck-small dim">Prototype · answers from Wikipedia, not yet checked by hand</p>
+          <p className="ck-small dim">Answers come from Wikipedia film data</p>
           <p className="ck-small dim">No list can hold every right answer, so a real one may not be counted.</p>
           <DayPicker days={today?.days} day={day} />
         </section>
@@ -757,6 +757,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
               <Fragment key={i}><span className="ck-word" style={{ ["--w" as string]: i }} aria-hidden="true">{w}</span>{" "}</Fragment>
             ))}
           </h2>
+          {prompt.example && <p className="ck-eg">{prompt.example}</p>}
           <p className="ck-hint">{cur === 0 ? "spell it how it sounds · " : ""}rarer answers sink deeper ▾</p>
         </div>
       )}
@@ -935,7 +936,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
             {stats && <p>Streak {stats.streak} · Played {stats.played} · Avg {stats.avg} · Best {stats.best}</p>}
             <p className="next">Next dive in {clock ? untilNext(clock) : "…"}</p>
           </div>
-          <p className="ck-small dim">Prototype · answers from Wikipedia, not yet checked by hand</p>
+          <p className="ck-small dim">Answers come from Wikipedia film data</p>
           <p className="ck-small dim">No list can hold every right answer, so a real one may not be counted.</p>
         </section>
       )}
@@ -1113,9 +1114,10 @@ const CSS = `
 .ck-prompt { margin:6px 0 0; font-size:clamp(25px, 7.6vw, 34px); line-height:1.12; font-weight:750; font-stretch:108%; }
 .ck-word { display:inline-block; animation:ck-ink .55s ease-out both; animation-delay:calc(.45s + var(--w) * .08s); }
 @keyframes ck-ink { from { opacity:0; filter:blur(6px); transform:translateY(8px); } }
+.ck-eg { margin:8px 0 0; font-size:14px; line-height:1.35; color:#D9E3DC; }
 .ck-hint { margin:8px 0 0; font-family:var(--font-jetbrains-mono), monospace; font-size:11px; color:var(--mist); letter-spacing:.06em; }
-@media (max-height:560px) { .ck-card { top:58px; padding:10px 14px; } .ck-prompt { font-size:21px; } .ck-hint { display:none; } }
-.ck.short .ck-card { top:70px; padding:10px 14px; } .ck.short .ck-prompt { font-size:21px; } .ck.short .ck-hint { display:none; }
+@media (max-height:560px) { .ck-card { top:58px; padding:10px 14px; } .ck-prompt { font-size:21px; } .ck-hint { display:none; } .ck-eg { font-size:12.5px; margin-top:5px; } }
+.ck.short .ck-card { top:70px; padding:10px 14px; } .ck.short .ck-prompt { font-size:21px; } .ck.short .ck-hint { display:none; } .ck.short .ck-eg { font-size:12.5px; margin-top:5px; }
 
 /* countdown */
 .ck-count { position:absolute; left:50%; bottom:calc(28px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:4; display:flex; align-items:center; gap:12px; padding:10px 18px; border-radius:999px; background:rgba(5,14,22,.8); border:1px solid rgba(243,230,196,.2); white-space:nowrap; font-size:14px; color:var(--mist); }
