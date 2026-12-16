@@ -53,6 +53,11 @@ function filesData() {
   return files;
 }
 
+/** Every film we know, from the same source the Chaakara game is using (files here, the database live). The emoji game uses it too. */
+export async function knownFilms() {
+  return fromDb() ? (await dbLists()).films : (await filesData()).films;
+}
+
 // ---- the database (the live site) -----------------------------------------------------------------------------------
 let lists: Promise<Lists> | null = null;
 function dbLists() {
