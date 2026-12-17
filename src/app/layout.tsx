@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "It's Olam Company | Kochi's Mollywood Trivia Hub",
   description:
-    "Kochi's hyper-local pub quiz outfit — Malayalam pop-culture and Mollywood trivia nights in pubs and restobars across the city.",
+    "Kochi's hyper-local pub quiz outfit — Malayalam pop-culture and Mollywood trivia nights in pubs and restobars across the city. Plus free daily Malayalam movie games.",
 };
 
 export const viewport: Viewport = {

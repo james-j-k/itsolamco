@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import BrandFooter from "@/components/GameBrand";
+import JsonLd from "@/components/JsonLd";
+import { DAILY, dailyMetadata, hubJsonLd } from "@/lib/dailySeo";
 
-export const metadata: Metadata = {
-  title: "Daily games · It's Olam Company",
-  description: "A new Malayalam cinema game every day, free to play, no sign-up.",
-};
+export const metadata: Metadata = dailyMetadata(DAILY.hub);
 
 // itsolamco.in/daily lists the daily games. Each game lives at its own address under it, e.g. /daily/chaakara.
 const GAMES = [
@@ -35,6 +34,7 @@ const SOON = ["More or Less", "More daily games"];
 export default function DailyPage() {
   return (
     <div className="min-h-screen bg-[#F5F0E6] text-[#1C1712]">
+      <JsonLd data={hubJsonLd()} />
       <nav className="sticky top-0 z-50 bg-[#F5F0E6] border-b-2 border-[#1C1712] px-8 py-4 flex items-center">
         <Link href="/">
           <Image src="/logo.png" alt="It's Olam Company" width={2000} height={1042} className="h-12 w-auto" />

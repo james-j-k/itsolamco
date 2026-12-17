@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { chaakaraFonts } from "@/lib/chaakara/fonts";
 import ChaakaraGame from "@/components/chaakara/ChaakaraGame";
+import JsonLd from "@/components/JsonLd";
+import { DAILY, dailyMetadata, gameJsonLd } from "@/lib/dailySeo";
 
-export const metadata: Metadata = {
-  title: "Chaakara · daily Malayalam cinema game",
-  description: "Five prompts a day. Name a film, and the rarer your answer, the better your catch.",
-};
+export const metadata: Metadata = dailyMetadata(DAILY.chaakara);
 
 // resizes-content: the on-screen keyboard shrinks the page, so the answer box stays above it
 export const viewport: Viewport = { themeColor: "#071521", interactiveWidget: "resizes-content" };
@@ -18,6 +17,7 @@ export default async function ChaakaraPage({ searchParams }: { searchParams: Pro
     <div className={chaakaraFonts}>
       {/* the page behind the game is navy too, so no cream strip shows when the phone keyboard slides up */}
       <style>{"html, body { background: #071521 !important; overscroll-behavior: none; }"}</style>
+      <JsonLd data={gameJsonLd(DAILY.chaakara)} />
       <ChaakaraGame key={day ?? 0} day={day} />
     </div>
   );

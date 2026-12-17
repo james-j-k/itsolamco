@@ -28,6 +28,7 @@ import type { RecapDTO } from "@/lib/recaps";
 import ProofStrip from "@/components/ProofStrip";
 import FeaturedBanner from "@/components/FeaturedBanner";
 import KadavuBanner from "@/components/KadavuBanner";
+import DailyGamesBanner from "@/components/DailyGamesBanner";
 import { registerPath, shortVenue, type NightInfo } from "@/lib/featuredNight";
 
 const INSTAGRAM_URL = "https://www.instagram.com/itsolamco/";
@@ -605,6 +606,9 @@ export default function HomePage({ events, rounds, venues, recap = null, feature
         {/* The next big night, first thing anyone sees */}
         {flagship && <KadavuBanner night={flagship.night} qrSvg={flagship.qrSvg} teamsBooked={flagship.teamsBooked} others={flagship.others} />}
         {featured && <FeaturedBanner night={featured.night} qrSvg={featured.qrSvg} teamsBooked={featured.teamsBooked} others={featured.others} />}
+
+        {/* The daily games */}
+        <DailyGamesBanner />
 
         {/* Hero */}
         <section className="pt-6 pb-5 md:pt-20 md:pb-20 px-6 md:px-8 grid-bg md:min-h-screen flex flex-col md:justify-between overflow-hidden">
