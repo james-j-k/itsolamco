@@ -375,3 +375,12 @@ model EmojiPrompt {
 
   @@unique([dayId, position])
 }
+
+// More or Less: one set a day. `rounds` is [{ stat: "box" | "rating" | "year", films: [{ t: title, v: value, est?: true }] }],
+// three rounds of a chain of four films (so three questions each). The values stay on the server until a question is answered.
+model MoreLessDay {
+  id     String @id @default(cuid())
+  date   String @unique // "2026-12-20", the day it is played, in India
+  no     Int    @unique // the number shown to players: More or Less #12
+  rounds Json
+}

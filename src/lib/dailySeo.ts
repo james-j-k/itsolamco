@@ -9,7 +9,7 @@ export const DAILY = {
     name: "Daily Malayalam movie games",
     title: `Daily Malayalam Movie Games | ${BRAND}`,
     description:
-      "Free daily Malayalam movie games: guess Mollywood films from emojis and play Chaakara. A new game every day, no sign-up, made for your phone.",
+      "Free daily Malayalam movie games: guess Mollywood films from emojis, play More or Less and Chaakara. A new game every day, no sign-up, made for your phone.",
   },
   chaakara: {
     path: "/daily/chaakara",
@@ -24,6 +24,13 @@ export const DAILY = {
     title: `Emoji Pictionary: Guess the Malayalam Movie | ${BRAND}`,
     description:
       "A free daily Malayalam movie game. Five rows of emoji, each one a Mollywood film. Guess it in three tries and share your score. New puzzles every day.",
+  },
+  moreLess: {
+    path: "/daily/more-less",
+    name: "More or Less",
+    title: `More or Less: Malayalam Movie Guessing Game | ${BRAND}`,
+    description:
+      "A free daily Malayalam movie game. Is the next film's box office, IMDb rating or release date more or less? Nine questions, a new game every day.",
   },
 } as const;
 
@@ -79,7 +86,7 @@ export function gameJsonLd(page: Page) {
 
 /** Structured data for the list of games. */
 export function hubJsonLd() {
-  const games = [DAILY.chaakara, DAILY.emoji];
+  const games = [DAILY.chaakara, DAILY.emoji, DAILY.moreLess];
   return {
     "@context": "https://schema.org",
     "@graph": [
