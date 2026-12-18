@@ -1047,7 +1047,9 @@ const CSS = `
 .ck-mute { position:absolute; top:14px; right:12px; z-index:6; width:36px; height:36px; display:grid; place-items:center; color:var(--cream); background:rgba(5,14,22,.6); border:1px solid rgba(243,230,196,.2); border-radius:10px; }
 
 /* start */
-.ck-intro { position:absolute; left:0; right:0; bottom:0; top:calc(34% + 4px); z-index:4; overflow:auto; padding:0 20px 22px; display:flex; flex-direction:column; gap:10px; }
+/* The whole screen scrolls (not a box under the sky), so the title lifts away smoothly instead of being sliced at the waterline. */
+.ck-intro { position:absolute; inset:0; z-index:4; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:0 20px max(22px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px; }
+.ck-intro::before { content:""; flex:none; height:calc(34% - 6px); }
 .ck-title { margin:0; display:flex; font-size:clamp(70px, 21.5vw, 112px); line-height:1; font-weight:800; font-stretch:118%;
   filter:drop-shadow(0 3px 0 #06121C) drop-shadow(0 0 26px rgba(255,181,71,.35)); }
 .ck-letter { position:relative; display:inline-block; animation:ck-drop .9s cubic-bezier(.3,1.5,.5,1) both; animation-delay:calc(.25s + var(--i) * .14s); }
