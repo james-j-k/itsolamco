@@ -77,7 +77,7 @@ export default function MoreLessGame({ day }: { day?: number }) {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [clock, setClock] = useState("");
-  const store = `moreless3:${q || today?.no}`;
+  const store = `moreless4:${q || today?.no}`;
 
   useEffect(() => {
     fetch(`/api/more-less/today${q}`, { cache: "no-store" })
@@ -85,7 +85,7 @@ export default function MoreLessGame({ day }: { day?: number }) {
       .then((t: Today) => {
         setToday(t);
         try {
-          const saved = JSON.parse(localStorage.getItem(`moreless3:${q || t.no}`) ?? "null") as { answers: Answer[] } | null;
+          const saved = JSON.parse(localStorage.getItem(`moreless4:${q || t.no}`) ?? "null") as { answers: Answer[] } | null;
           if (saved?.answers?.length) {
             setAnswers(saved.answers);
             setStarted(true);

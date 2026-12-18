@@ -18,6 +18,7 @@ type Feedback =
   | { kind: "none" }
   | { kind: "tooShort" }
   | { kind: "unknown"; typed: string }
+  | { kind: "offline" }
   | { kind: "notThisOne"; label: string; hint: string | null }
   | { kind: "didYouMean"; typed: string; options: string[] };
 type Phase = "intro" | "ready" | "ask" | "dive" | "haul" | "end";
@@ -431,6 +432,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
   useEffect(() => {
     timeUp.current = () => {
       if (busyRef.current) return void setTimeout(() => timeUp.current(), 300);
+      if (Date.now() < deadlineRef.current) return; // the time spent waiting for the check was given back
       if (!prompt) return;
       sfx.timeUp();
       void dive({ promptId: prompt.id, label: null, level: "Shashi aayi", points: 0, timedOut: true });
@@ -442,15 +444,30 @@ export default function ChaakaraGame({ day }: { day?: number }) {
     return () => clearTimeout(t);
   }, [phase, deadline]);
   useEffect(() => { busyRef.current = busy; }, [busy]);
+  const deadlineRef = useRef(0);
+  useEffect(() => { deadlineRef.current = deadline; }, [deadline]);
   useEffect(() => { apply(); }, [phase, apply]);
 
   async function send(body: { text?: string; picked?: string }) {
     if (!prompt || busy || finishing.current || phase !== "ask") return;
     if (body.text !== undefined && body.text.trim().length < 2) { setFeedback({ kind: "tooShort" }); return; }
     setBusy(true);
+    const started = Date.now();
     try {
-      const res = await fetch("/api/chaakara/guess", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ promptId: prompt.id, day, ...body }) });
+      // A check normally takes under a second. If a server is slow to wake up, ask again rather than leave the player waiting.
+      let res: Response | null = null;
+      for (const wait of [6000, 15000]) {
+        try {
+          res = await fetch("/api/chaakara/guess", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ promptId: prompt.id, day, ...body }), signal: AbortSignal.timeout(wait) });
+          if (res.status < 500) break;
+        } catch {
+          res = null;
+        }
+      }
+      if (!res) throw new Error("no answer");
       const v = await res.json();
+      // time spent waiting for the check is not the player's: give it back (up to 20 s)
+      if (v.kind !== "correct") setDeadline((d) => d + Math.min(20000, Date.now() - started));
       if (v.kind === "correct") {
         void dive({ promptId: prompt.id, label: v.label, level: v.level as Level, points: v.points });
         return;
@@ -474,7 +491,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
       else setFeedback({ kind: "unknown", typed: body.text ?? body.picked ?? "" });
       setText("");
     } catch {
-      setFeedback({ kind: "unknown", typed: "" });
+      setFeedback({ kind: "offline" }); // the answer stays in the box: cast again to retry
     } finally {
       setBusy(false);
       requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
@@ -779,6 +796,7 @@ export default function ChaakaraGame({ day }: { day?: number }) {
           <div className="ck-pill" aria-live="polite">
             {feedback.kind === "tooShort" && <p>Type a bit more of the name.</p>}
             {feedback.kind === "unknown" && <p>Nothing by that name in our sea. Try another.</p>}
+            {feedback.kind === "offline" && <p>Couldn&rsquo;t check that one. Your answer is still here: cast again.</p>}
             {feedback.kind === "notThisOne" && <p><b>{feedback.label}</b> is real, but it&apos;s not in this net.{feedback.hint ? <> {feedback.hint}</> : null} Try another.</p>}
             {feedback.kind === "didYouMean" && feedback.options.length === 1 && (
               <button className="ck-dym" onClick={() => send({ picked: feedback.options[0] })} disabled={busy}>

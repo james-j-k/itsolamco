@@ -175,6 +175,9 @@ function match(typed: string, answers: Answer[], known: Known[]): Verdict {
   const t = fold(typed);
   if (t.length < 2) return { kind: "wrong", reason: "tooShort" };
   const A = index(answers);
+  // spelt exactly like an answer: done, without touching the long list of every film (slow to prepare on a fresh server)
+  const exact = A.strict.get(strict(typed))?.[0];
+  if (exact) return { kind: "correct", answer: exact };
   const K = index(known);
 
   // answers and other names that sound like what was typed

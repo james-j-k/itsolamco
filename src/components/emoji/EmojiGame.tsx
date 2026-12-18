@@ -62,7 +62,7 @@ export default function EmojiGame({ day }: { day?: number }) {
       .then((t: Today) => {
         setToday(t);
         try {
-          const saved = JSON.parse(localStorage.getItem(`emoji:${q || t.no}`) ?? "null") as Saved | null;
+          const saved = JSON.parse(localStorage.getItem(`emoji2:${q || t.no}`) ?? "null") as Saved | null;
           if (saved) {
             setResults(saved.results);
             setTries(saved.tries);
@@ -77,7 +77,7 @@ export default function EmojiGame({ day }: { day?: number }) {
   useEffect(() => {
     if (!today) return;
     try {
-      localStorage.setItem(`emoji:${q || today.no}`, JSON.stringify({ results, tries, hints, warned } satisfies Saved));
+      localStorage.setItem(`emoji2:${q || today.no}`, JSON.stringify({ results, tries, hints, warned } satisfies Saved));
     } catch {}
   }, [today, q, results, tries, hints, warned]);
 
