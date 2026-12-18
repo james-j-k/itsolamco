@@ -140,6 +140,12 @@ function index<T extends Answer | Known>(list: T[]): Index<T> {
   return out;
 }
 
+/** Builds the search indexes ahead of the first guess. On a freshly started server this takes a few seconds for the long lists. */
+export function warm(answers: Answer[], known: Known[]) {
+  index(answers);
+  index(known);
+}
+
 const yearOf = (label: string) => label.match(/\((\d{4})\)$/)?.[1];
 
 // The list of every film we know can spell an answer differently from the answer sheet. Same title and year = the

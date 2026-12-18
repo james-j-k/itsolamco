@@ -349,6 +349,8 @@ export default function ChaakaraGame({ day }: { day?: number }) {
   function startPrompt(i: number) {
     unlockAudio();
     try { localStorage.setItem("chaakara:seen", "1"); } catch {}
+    // the answer checker takes a few seconds to get ready on a freshly started server: ask again now so it is ready for the first guess
+    if (i === 0) void fetch(`/api/chaakara/today${q}`).catch(() => {});
     setCur(i);
     setText("");
     setPending(null);

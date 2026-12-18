@@ -5,18 +5,31 @@ let ctx: AudioContext | null = null;
 let muted = false;
 
 export function setMuted(m: boolean) { muted = m; }
+// iPhones keep Web Audio silent while the ring/silent switch is on silent, unless the page says it is playing media.
+// navigator.audioSession (Safari 16.4 and later) is how a page says so.
+let session = false;
+function mediaSession() {
+  if (session || typeof navigator === "undefined") return;
+  session = true;
+  const nav = navigator as Navigator & { audioSession?: { type: string } };
+  try { if (nav.audioSession) nav.audioSession.type = "playback"; } catch {}
+}
+
 export function unlockAudio() {
   if (typeof window === "undefined") return;
+  mediaSession();
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  // "suspended" at first, and iPhones also put it to "interrupted" after a call, a lock or a tab switch
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
 }
 
 function tone(freq: number, end: number, dur: number, type: OscillatorType, vol: number, at = 0) {
   if (!ctx || muted) return;
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
   const t = ctx.currentTime + at;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
